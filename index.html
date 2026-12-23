@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gamified energy management for unmetered hostel buildings">
+  <title>EnergiTrack | Hostel Energy Management</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+
+<!-- ENERGITRACK LOGIN -->
+<section class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-logo">ϟ</div>
+      <h1>EnergiTrack</h1>
+      <p>HOSTEL ENERGY MANAGEMENT</p>
+    </div>
+
+    <div id="loginFormArea">
+      <h2>Welcome back</h2>
+      <p class="login-subtitle">Sign in to access your research dashboard.</p>
+
+      <form id="loginForm">
+        <label>Email address</label>
+        <input type="email" id="loginEmail" placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+
+        <button type="submit" class="login-button">Sign in</button>
+      </form>
+
+      <p class="login-error" id="loginError"></p>
+      <p class="login-switch">
+        New user? <button type="button" id="showRegister">Create an account</button>
+      </p>
+    </div>
+
+    <div id="registerFormArea" hidden>
+      <h2>Create account</h2>
+      <p class="login-subtitle">Register to access EnergiTrack.</p>
+
+      <form id="registerForm">
+        <label>Full name</label>
+        <input type="text" id="registerName" placeholder="Your full name" required>
+
+        <label>Email address</label>
+        <input type="email" id="registerEmail" placeholder="Your email" required>
+
+        <label>Password</label>
+        <input type="password" id="registerPassword" minlength="8" placeholder="Minimum 8 characters" required>
+
+        <label>Confirm password</label>
+        <input type="password" id="confirmPassword" minlength="8" placeholder="Confirm password" required>
+
+        <button type="submit" class="login-button">Create account</button>
+      </form>
+
+      <p class="login-error" id="registerError"></p>
+      <p class="login-switch">
+        Already registered? <button type="button" id="showLogin">Sign in</button>
+      </p>
+    </div>
+
+    <p class="login-footer">EnergiTrack · Research prototype</p>
+  </div>
+</section>
+
+<div class="app-shell" hidden>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#dashboard">
+      <span class="brand-mark">ϟ</span>
+      <span class="brand-copy"><strong>EnergiTrack</strong><small>HOSTEL MANAGEMENT</small></span>
+    </a>
+
+    <div class="workspace-label">WORKSPACE</div>
+    <nav class="nav-menu">
+      <button class="nav-item active" data-page="dashboard">▦ Dashboard</button>
+      <button class="nav-item" data-page="hostels">▤ Hostel management</button>
+      <button class="nav-item" data-page="rooms">▥ Room management</button>
+      <button class="nav-item" data-page="appliances">▣ Appliance inventory</button>
+      <button class="nav-item" data-page="monitoring">⌁ Energy monitoring</button>
+      <button class="nav-item" data-page="analytics">▥ Energy analytics</button>
+      <button class="nav-item" data-page="gamification">◇ Gamification</button>
+      <button class="nav-item" data-page="recommendations">✧ Recommendations</button>
+      <button class="nav-item" data-page="reports">▧ Reports & exports</button>
+    </nav>
+
+    <div class="workspace-label admin-label">RESEARCH & ADMIN</div>
+    <nav class="nav-menu">
+      <button class="nav-item" data-page="simulation">◷ Simulation control</button>
+      <button class="nav-item" data-page="evaluation">⌗ Performance evaluation</button>
+      <button class="nav-item" data-page="settings">⚙ System settings</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="simulation-mini">
+        <div class="mini-top"><span class="status-dot" id="sidebarStatusDot"></span><span id="sidebarStatus">Simulation paused</span></div>
+        <strong id="sidebarDay">Day 01 / 30</strong>
+        <div class="progress-track"><span id="sidebarProgress"></span></div>
+        <small>30-day research run</small>
+      </div>
+      <div class="profile-row">
+        <div class="avatar">RA</div>
+        <div class="profile-copy"><strong>Research Admin</strong><small>Administrator</small></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu" id="mobileMenu">☰</button>
+        <div class="breadcrumb">Workspace / <strong id="breadcrumbCurrent">Dashboard</strong></div>
+      </div>
+      <div class="topbar-right">
+        <div class="system-state"><span class="status-dot" id="topStatusDot"></span><span id="topStatusText">Simulation paused</span></div>
+        <span class="date-display" id="currentDateLabel">Day 01 · 00:00</span>
+      </div>
+    </header>
+
+    <div class="page-wrap">
+
+      <!-- DASHBOARD -->
+      <section class="page-section active" id="page-dashboard">
+        <div class="page-heading heading-with-action">
+          <div>
+            <p class="eyebrow">ENERGY INTELLIGENCE / OVERVIEW</p>
+            <h1>Energy management dashboard</h1>
+            <p class="page-subtitle">Monitor estimated electricity consumption and energy-saving performance across five hostels.</p>
+          </div>
+          <div class="heading-actions">
+            <button class="button button-secondary" id="exportTopBtn">Export summary</button>
+            <button class="button button-primary" id="startTopBtn">Start simulation</button>
+          </div>
+        </div>
+
+        <div class="notice-bar">
+          <strong>Simulation environment:</strong>
+          All readings are appliance-based estimates generated from sample data. They are not live meter measurements.
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card">
+            <div class="metric-head">Estimated energy today</div>
+            <div class="metric-value"><strong id="metricToday">0.00</strong><span>kWh</span></div>
+            <div class="metric-foot">Across five hostels</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-head">Current estimated demand</div>
+            <div class="metric-value"><strong id="metricDemand">0.00</strong><span>kW</span></div>
+            <div class="metric-foot" id="activeApplianceText">0 appliance units active</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-head">Estimated energy saved</div>
+            <div class="metric-value"><strong id="metricSaved">0.00</strong><span>kWh</span></div>
+            <div class="metric-foot">Compared with baseline</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-head">Portfolio saving rate</div>
+            <div class="metric-value"><strong id="metricRate">0.0</strong><span>%</span></div>
+            <div class="metric-foot" id="simulationDayText">Day 1 of 30</div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <div><h2>Energy consumption trend</h2><p>Estimated energy against baseline</p></div>
+            </div>
+            <div class="chart-area"><canvas id="energyChart"></canvas></div>
+            <div class="chart-axis"><span>Earlier</span><span>Recent</span><span>Current</span></div>
+          </article>
+          <article class="panel portfolio-panel">
+            <div class="panel-heading"><div><h2>Portfolio overview</h2><p>Estimated energy by hostel</p></div></div>
+            <div class="portfolio-total"><strong id="portfolioTotal">0.00</strong><span>kWh today</span></div>
+            <div class="hostel-bars" id="hostelBars"></div>
+          </article>
+        </div>
+
+        <div class="lower-grid">
+          <article class="panel table-panel">
+            <div class="panel-heading"><div><h2>Hostel performance</h2><p>Ranked by percentage saved against baseline</p></div></div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>HOSTEL</th><th>EST. USE</th><th>ENERGY SAVED</th><th>SAVING RATE</th><th>POINTS</th></tr></thead>
+                <tbody id="performanceTable"></tbody>
+              </table>
+            </div>
+          </article>
+          <article class="panel alerts-panel">
+            <div class="panel-heading"><div><h2>System observations</h2><p>Recent simulated events</p></div></div>
+            <div class="alert-list" id="alertList"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- HOSTELS -->
+      <section class="page-section" id="page-hostels">
+        <div class="page-heading">
+          <p class="eyebrow">ASSET REGISTER</p>
+          <h1>Hostel management</h1>
+          <p class="page-subtitle">Building-level energy and occupancy information.</p>
+        </div>
+        <div class="metric-grid compact-metrics" id="hostelMetricGrid"></div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Registered hostels</h2><p>Five buildings included in the research simulation</p></div></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>HOSTEL</th><th>ROOMS</th><th>OCCUPANTS</th><th>APPLIANCES</th><th>BASELINE / DAY</th><th>EST. USE</th><th>SAVING RATE</th><th>POINTS</th></tr></thead>
+              <tbody id="hostelTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- ROOMS -->
+      <section class="page-section" id="page-rooms">
+        <div class="page-heading">
+          <p class="eyebrow">BUILDING INVENTORY</p>
+          <h1>Room management</h1>
+          <p class="page-subtitle">Room-level appliance inventory and energy estimates.</p>
+        </div>
+        <div class="filter-row">
+          <label>Hostel<select id="roomHostelFilter"><option value="all">All hostels</option></select></label>
+          <label>Search room<input type="search" id="roomSearch" placeholder="H1-R01"></label>
+          <span class="result-count" id="roomCount">20 rooms</span>
+        </div>
+        <article class="panel">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>ROOM ID</th><th>HOSTEL</th><th>OCCUPANTS</th><th>APPLIANCES</th><th>ACTIVE NOW</th><th>ENERGY TODAY</th><th>STATUS</th></tr></thead>
+              <tbody id="roomTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- APPLIANCES -->
+      <section class="page-section" id="page-appliances">
+        <div class="page-heading">
+          <p class="eyebrow">LOAD INVENTORY</p>
+          <h1>Appliance inventory</h1>
+          <p class="page-subtitle">Appliance ratings and operating profiles used by the energy estimation model.</p>
+        </div>
+        <div class="metric-grid compact-metrics" id="applianceMetricGrid"></div>
+        <div class="filter-row">
+          <label>Hostel<select id="applianceHostelFilter"><option value="all">All hostels</option></select></label>
+          <label>Appliance type<select id="applianceTypeFilter"><option value="all">All types</option></select></label>
+          <label>Search<input type="search" id="applianceSearch" placeholder="Search appliance"></label>
+          <span class="result-count" id="applianceCount"></span>
+        </div>
+        <article class="panel">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>APPLIANCE</th><th>HOSTEL / ROOM</th><th>QUANTITY</th><th>RATED POWER</th><th>EXPECTED HOURS</th><th>STATE</th><th>ENERGY TODAY</th></tr></thead>
+              <tbody id="applianceTable"></tbody>
+            </table>
+          </div>
+        </article>
+        <p class="footnote">Actual appliance input power may differ from rated power. The system estimates energy using declared ratings and simulated operating behaviour.</p>
+      </section>
+
+      <!-- MONITORING -->
+      <section class="page-section" id="page-monitoring">
+        <div class="page-heading">
+          <p class="eyebrow">CONTINUOUS ESTIMATION</p>
+          <h1>Energy monitoring</h1>
+          <p class="page-subtitle">Dynamic appliance states, estimated demand and cumulative energy use.</p>
+          <span class="live-pill" id="monitoringStatus">Simulation inactive</span>
+        </div>
+        <div class="metric-grid" id="monitoringMetricGrid"></div>
+        <div class="dashboard-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h2>Estimated demand profile</h2><p>Aggregate power demand by simulated hour</p></div></div>
+            <div class="chart-area tall"><canvas id="demandChart"></canvas></div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Current operating state</h2><p>Simulated appliance states</p></div></div>
+            <div class="state-list" id="stateList"></div>
+          </article>
+        </div>
+        <article class="panel table-panel">
+          <div class="panel-heading"><div><h2>Recent energy readings</h2><p>Latest hourly simulation records</p></div></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>SIMULATED TIME</th><th>HOSTEL</th><th>EST. DEMAND</th><th>ENERGY THIS HOUR</th><th>ACTIVE APPLIANCES</th></tr></thead>
+              <tbody id="readingTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section class="page-section" id="page-analytics">
+        <div class="page-heading">
+          <p class="eyebrow">ENERGY INTELLIGENCE</p>
+          <h1>Energy analytics</h1>
+          <p class="page-subtitle">Consumption patterns, peak demand and estimated conservation performance.</p>
+        </div>
+        <div class="metric-grid" id="analyticsMetricGrid"></div>
+        <div class="dashboard-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h2>Hourly energy profile</h2><p>Estimated energy use compared with baseline</p></div></div>
+            <div class="chart-area tall"><canvas id="analyticsChart"></canvas></div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Consumption by appliance category</h2><p>Cumulative simulated consumption</p></div></div>
+            <div class="category-list" id="categoryList"></div>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Hostel energy comparison</h2><p>Baseline, estimated use and calculated difference</p></div></div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>HOSTEL</th><th>BASELINE</th><th>EST. USE</th><th>DIFFERENCE</th><th>SAVING RATE</th></tr></thead>
+              <tbody id="analyticsTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- GAMIFICATION -->
+      <section class="page-section" id="page-gamification">
+        <div class="page-heading">
+          <p class="eyebrow">BEHAVIOURAL INTERVENTION</p>
+          <h1>Gamification & rewards</h1>
+          <p class="page-subtitle">Recognise energy-saving performance using baseline-adjusted scores.</p>
+        </div>
+        <div class="gamification-hero">
+          <div><span class="hero-kicker">30-DAY ENERGY CONSERVATION CHALLENGE</span><h2>Every kilowatt-hour counts.</h2><p>Hostels earn points based on their energy-saving performance relative to their own baseline.</p></div>
+          <div class="hero-trophy">🏆</div>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Hostel leaderboard</h2><p>Ranked by baseline-adjusted saving rate</p></div></div>
+            <div class="leaderboard" id="leaderboard"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Achievement framework</h2><p>Illustrative milestones</p></div></div>
+            <div class="achievement-list">
+              <div class="achievement"><span>★</span><div><strong>Energy Champion</strong><small>Saving rate reaches 15% or higher</small></div></div>
+              <div class="achievement"><span>◈</span><div><strong>Consistent Saver</strong><small>Positive savings for seven days</small></div></div>
+              <div class="achievement"><span>✓</span><div><strong>Challenge Finisher</strong><small>Completes the 30-day simulation</small></div></div>
+            </div>
+            <div class="scoring-note"><strong>Scoring principle</strong><p>Scores are based on savings percentage against each hostel's baseline, rather than raw kWh consumption alone.</p></div>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Points configuration</h2><p>Illustrative rules used in this prototype</p></div></div>
+          <div class="rules-grid">
+            <div><span>Saving score</span><strong>10 points</strong><small>Per percentage point saved</small></div>
+            <div><span>Participation bonus</span><strong>5 points</strong><small>Daily participation indicator</small></div>
+            <div><span>Ranking frequency</span><strong>Hourly</strong><small>Recalculated each step</small></div>
+            <div><span>Primary metric</span><strong>Saving rate</strong><small>Not raw consumption</small></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- RECOMMENDATIONS -->
+      <section class="page-section" id="page-recommendations">
+        <div class="page-heading">
+          <p class="eyebrow">ENERGY CONSERVATION</p>
+          <h1>Energy recommendations</h1>
+          <p class="page-subtitle">Suggestions generated from appliance inventory and simulated usage patterns.</p>
+        </div>
+        <div class="recommendation-list" id="recommendationList"></div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="page-section" id="page-reports">
+        <div class="page-heading">
+          <p class="eyebrow">RESEARCH DATA</p>
+          <h1>Reports & exports</h1>
+          <p class="page-subtitle">Export data generated during the simulation for further analysis.</p>
+        </div>
+        <div class="report-grid">
+          <article class="report-card"><h3>Hourly energy records</h3><p>Timestamp, hostel, demand, energy and active appliance count.</p><button class="button button-secondary full-width" data-export="hourly">Export CSV</button></article>
+          <article class="report-card"><h3>Hostel performance</h3><p>Baseline, estimated use, energy difference, saving rate and points.</p><button class="button button-secondary full-width" data-export="hostels">Export CSV</button></article>
+          <article class="report-card"><h3>Appliance inventory</h3><p>Room, quantity, rated power and operating assumptions.</p><button class="button button-secondary full-width" data-export="appliances">Export CSV</button></article>
+          <article class="report-card"><h3>Daily research summary</h3><p>Daily portfolio totals and energy-saving performance.</p><button class="button button-secondary full-width" data-export="daily">Export CSV</button></article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Simulation record</h2><p>Current browser dataset</p></div><span id="recordCount">0 records</span></div>
+          <div class="record-summary" id="recordSummary"></div>
+        </article>
+      </section>
+
+      <!-- SIMULATION -->
+      <section class="page-section" id="page-simulation">
+        <div class="page-heading">
+          <p class="eyebrow">RESEARCH CONTROL CENTRE</p>
+          <h1>Simulation control</h1>
+          <p class="page-subtitle">Configure and run a 30-day appliance-based energy simulation.</p>
+        </div>
+        <div class="simulation-layout">
+          <article class="panel simulation-control-panel">
+            <div class="panel-heading"><div><h2>Simulation controls</h2><p>Control the virtual operating period</p></div><span class="simulation-state-badge" id="simulationBadge">PAUSED</span></div>
+            <div class="sim-clock"><span>SIMULATED TIME</span><strong id="simClock">Day 01 · 00:00</strong><small id="simCalendar">30-day study period</small></div>
+            <div class="sim-progress-head"><span>Simulation progress</span><strong id="simProgressText">0%</strong></div>
+            <div class="progress-track large"><span id="simProgressBar"></span></div>
+            <div class="sim-control-buttons">
+              <button class="button button-primary" id="simStartBtn">Start simulation</button>
+              <button class="button button-secondary" id="simPauseBtn" disabled>Pause</button>
+              <button class="button button-danger" id="simResetBtn">Reset</button>
+            </div>
+            <div class="form-grid">
+              <label>Study duration<select id="simDuration"><option value="30" selected>30 days</option><option value="14">14 days</option><option value="7">7 days</option></select></label>
+              <label>Simulation speed<select id="simSpeed"><option value="4000">1× · 1 hour / 4 sec</option><option value="2000" selected>2× · 1 hour / 2 sec</option><option value="1000">4× · 1 hour / 1 sec</option></select></label>
+            </div>
+            <div class="simulation-warning"><strong>Research note</strong><p>One simulation step represents one simulated hour. A 30-day run contains 720 hourly steps. Records are stored in this browser.</p></div>
+          </article>
+          <article class="panel sim-summary-panel">
+            <div class="panel-heading"><div><h2>Run summary</h2><p>Current simulation outputs</p></div></div>
+            <div class="sim-summary-list">
+              <div><span>Participating hostels</span><strong>05</strong></div>
+              <div><span>Registered rooms</span><strong>20</strong></div>
+              <div><span>Appliance records</span><strong id="summaryAppliances">—</strong></div>
+              <div><span>Hourly records saved</span><strong id="summaryRecords">0</strong></div>
+              <div><span>Daily summaries</span><strong id="summaryDays">0</strong></div>
+              <div><span>Simulation completion</span><strong id="summaryCompletion">0%</strong></div>
+            </div>
+            <div class="sim-actions">
+              <button class="button button-secondary full-width" id="saveSnapshotBtn">Save current snapshot</button>
+              <button class="button button-secondary full-width" id="exportSimulationBtn">Export full simulation data</button>
+            </div>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Simulation assumptions</h2><p>Inputs used by the estimation engine</p></div></div>
+          <div class="assumption-grid">
+            <div><strong>Appliance rating</strong><span>Watt (W)</span><p>Rated power entered for each appliance record.</p></div>
+            <div><strong>Operating duration</strong><span>Hours/day</span><p>Expected operating duration forms the baseline.</p></div>
+            <div><strong>Usage behaviour</strong><span>Probabilistic</span><p>Appliance state varies by simulated hour.</p></div>
+            <div><strong>Energy calculation</strong><span>kWh</span><p>Power multiplied by operating time divided by 1,000.</p></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- EVALUATION -->
+      <section class="page-section" id="page-evaluation">
+        <div class="page-heading">
+          <p class="eyebrow">MODEL ASSESSMENT</p>
+          <h1>Performance evaluation</h1>
+          <p class="page-subtitle">Review simulation outputs and prepare controlled comparisons.</p>
+        </div>
+        <div class="notice-bar">Simulated savings are not experimentally proven behavioural change. Formal evaluation requires defensible assumptions, validation and comparative scenarios.</div>
+        <div class="metric-grid" id="evaluationMetricGrid"></div>
+        <div class="dashboard-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Evaluation checklist</h2><p>Research validation tasks</p></div></div>
+            <div class="check-list">
+              <label><input type="checkbox"> Validate appliance ratings against nameplates or reliable sources</label>
+              <label><input type="checkbox"> Define a defensible baseline for each hostel</label>
+              <label><input type="checkbox"> Test estimation error against reference data</label>
+              <label><input type="checkbox"> Compare gamified and non-gamified scenarios</label>
+              <label><input type="checkbox"> Test ranking fairness under different occupancy levels</label>
+              <label><input type="checkbox"> Repeat simulation runs using recorded seeds</label>
+              <label><input type="checkbox"> Conduct sensitivity analysis</label>
+              <label><input type="checkbox"> Explain model assumptions and limitations</label>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Evaluation indicators</h2><p>Calculated from this simulation</p></div></div>
+            <div class="evaluation-indicators" id="evaluationIndicators"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page-section" id="page-settings">
+        <div class="page-heading">
+          <p class="eyebrow">CONFIGURATION</p>
+          <h1>System settings</h1>
+          <p class="page-subtitle">Configure the assumptions used by this prototype.</p>
+        </div>
+        <article class="panel settings-panel">
+          <div class="settings-row"><div><strong>Project title</strong><span>Gamified Energy Management for Unmetered Hostel Buildings</span></div><span class="settings-value">Research prototype</span></div>
+          <div class="settings-row"><div><strong>Currency</strong><span>Used for estimated electricity cost</span></div><span class="settings-value">NGN (₦)</span></div>
+          <div class="settings-row"><div><strong>Tariff assumption</strong><span>Illustrative tariff; change to the applicable study tariff</span></div><label class="inline-setting">₦ / kWh <input id="tariffInput" type="number" min="0" step="1" value="150"></label></div>
+          <div class="settings-row"><div><strong>Data storage</strong><span>Simulation records are saved locally</span></div><span class="settings-value">Browser local storage</span></div>
+          <div class="settings-row"><div><strong>Sample buildings</strong><span>Five hostels, four rooms each</span></div><span class="settings-value">20 rooms</span></div>
+          <div class="settings-row"><div><strong>Reset local dataset</strong><span>Delete saved simulation records</span></div><button class="button button-danger" id="clearDataBtn">Reset local data</button></div>
+        </article>
+        <p class="footnote">This frontend prototype has no server database, user authentication, physical meter integration or multi-user synchronisation.</p>
+      </section>
+
+      <footer class="app-footer"><span>EnergiTrack · Research prototype</span><span>Appliance-based estimation · Unmetered hostel buildings</span></footer>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "energiTrackResearch_v1";
+  const HOSTEL_NAMES = ["Hostel 1", "Hostel 2", "Hostel 3", "Hostel 4", "Hostel 5"];
+
+  const PROFILES = [
+    {name:"LED lighting",category:"Lighting",watts:18,qty:3,hours:6,probability:.84,window:[17,24],saving:.92},
+    {name:"Ceiling fan",category:"Cooling",watts:75,qty:2,hours:9,probability:.82,window:[7,24],saving:.91},
+    {name:"Laptop",category:"IT equipment",watts:65,qty:1,hours:5,probability:.66,window:[8,23],saving:.90},
+    {name:"Television",category:"Entertainment",watts:100,qty:1,hours:3,probability:.57,window:[17,24],saving:.88},
+    {name:"Refrigerator",category:"Cooling",watts:150,qty:1,hours:10,probability:.96,window:[0,24],saving:.98},
+    {name:"Electric iron",category:"Heating",watts:1000,qty:1,hours:.5,probability:.12,window:[6,20],saving:.86},
+    {name:"Phone charger",category:"IT equipment",watts:10,qty:2,hours:3,probability:.55,window:[6,24],saving:.90},
+    {name:"Air conditioner",category:"Cooling",watts:1200,qty:1,hours:3,probability:.28,window:[18,24],saving:.82},
+    {name:"Electric kettle",category:"Heating",watts:1500,qty:1,hours:.25,probability:.18,window:[6,22],saving:.82},
+    {name:"Desktop computer",category:"IT equipment",watts:180,qty:1,hours:4,probability:.25,window:[8,21],saving:.90}
+  ];
+
+  const $ = id => document.getElementById(id);
+  const fmt = (n,d=2) => Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:d,maximumFractionDigits:d});
+  const intFmt = n => Number(n||0).toLocaleString("en-NG");
+  const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
+  const escapeHTML = value => String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  function createInitialState(){
+    const hostels = HOSTEL_NAMES.map((name,i)=>({
+      id:`H${i+1}`,name,rooms:4,occupants:[18,22,16,20,24][i],
+      behaviour:[.90,.94,.87,.92,.89][i],
+      baselineKwh:0,todayKwh:0,totalKwh:0,totalBaseline:0,
+      points:0,active:0,dailySavings:[],
+      color:["#16a36a","#3b82f6","#8b5cf6","#e59a28","#e36a7d"][i]
+    }));
+
+    const rooms=[];
+    const appliances=[];
+    let applianceNumber=1;
+
+    hostels.forEach((hostel,hi)=>{
+      for(let ri=1;ri<=4;ri++){
+        const roomId=`${hostel.id}-R${String(ri).padStart(2,"0")}`;
+        const occupants=Math.max(2,Math.round(hostel.occupants/4+(ri%2?0:1)));
+
+        rooms.push({
+          id:roomId,hostelId:hostel.id,occupants,
+          todayKwh:0,active:0
+        });
+
+        PROFILES.forEach((profile,index)=>{
+          if(index===7 && (hi+ri)%3!==0) return;
+          if(index===9 && !(ri===4 && hi%2===0)) return;
+          if((index===5 || index===8) && !(ri===1 || (ri===3 && hi%2===1))) return;
+
+          appliances.push({
+            id:`A${String(applianceNumber++).padStart(3,"0")}`,
+            hostelId:hostel.id,roomId,
+            name:profile.name,category:profile.category,
+            watts:profile.watts,quantity:profile.qty,
+            expectedHours:profile.hours,
+            probability:profile.probability,
+            window:profile.window,
+            savingFactor:profile.saving,
+            isOn:false,todayKwh:0,totalKwh:0,lastHourKwh:0
+          });
+        });
+      }
+    });
+
+    hostels.forEach(hostel=>{
+      hostel.baselineKwh=appliances
+        .filter(a=>a.hostelId===hostel.id)
+        .reduce((sum,a)=>sum+a.watts*a.quantity*a.expectedHours/1000,0);
+    });
+
+    return {
+      hostels,rooms,appliances,
+      running:false,day:1,hour:0,duration:30,
+      totalSteps:0,records:[],dailyRecords:[],
+      alerts:[],lastHour:[],tariff:150,
+      startedAt:null,savedAt:new Date().toISOString()
+    };
+  }
+
+  function loadState(){
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(!raw) return createInitialState();
+      const saved=JSON.parse(raw);
+      if(!saved || !Array.isArray(saved.hostels) || !Array.isArray(saved.appliances)){
+        return createInitialState();
+      }
+      return saved;
+    }catch(error){
+      console.warn("Could not load saved simulation:",error);
+      return createInitialState();
+    }
+  }
+
+  let state=loadState();
+  let timer=null;
+  let toastTimer=null;
+
+  function saveState(){
+    state.savedAt=new Date().toISOString();
+    try{
+      localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+    }catch(error){
+      showToast("Browser storage is full. Export your records.");
+    }
+  }
+
+  function simulatedLabel(){
+    return `Day ${String(state.day).padStart(2,"0")} · ${String(state.hour).padStart(2,"0")}:00`;
+  }
+
+  function progressPercent(){
+    return clamp(state.totalSteps/(state.duration*24)*100,0,100);
+  }
+
+  function hostelSavingRate(hostel){
+    return hostel.totalBaseline>0
+      ? (hostel.totalBaseline-hostel.totalKwh)/hostel.totalBaseline*100
+      : 0;
+  }
+
+  function totalToday(){
+    return state.hostels.reduce((s,h)=>s+h.todayKwh,0);
+  }
+
+  function totalSaved(){
+    return state.hostels.reduce((s,h)=>s+h.totalBaseline-h.totalKwh,0);
+  }
+
+  function portfolioRate(){
+    const baseline=state.hostels.reduce((s,h)=>s+h.totalBaseline,0);
+    const use=state.hostels.reduce((s,h)=>s+h.totalKwh,0);
+    return baseline>0?(baseline-use)/baseline*100:0;
+  }
+
+  function activeCount(){
+    return state.appliances.filter(a=>a.isOn).reduce((s,a)=>s+a.quantity,0);
+  }
+
+  function currentDemandKw(){
+    return state.appliances.filter(a=>a.isOn)
+      .reduce((s,a)=>s+a.watts*a.quantity/1000,0);
+  }
+
+  function baselinePerHour(a){
+    return a.watts*a.quantity*a.expectedHours/24/1000;
+  }
+
+  function usageProbability(a,hour,hostelBehaviour){
+    const [start,end]=a.window;
+    const inWindow=start<end
+      ? hour>=start && hour<end
+      : hour>=start || hour<end;
+
+    if(!inWindow) return .005;
+
+    const windowHours=(end-start+24)%24 || 24;
+    const scheduled=a.expectedHours/windowHours;
+    return clamp(scheduled*a.savingFactor*hostelBehaviour,.005,.98);
+  }
+
+  function addAlert(type,title,description){
+    state.alerts.unshift({
+      id:Date.now()+Math.random(),
+      type,title,description,
+      label:simulatedLabel()
+    });
+    state.alerts=state.alerts.slice(0,12);
+  }
+
+  function simulateHour(){
+    if(state.totalSteps>=state.duration*24){
+      completeSimulation();
+      return;
+    }
+
+    const currentHour=state.hour;
+    state.rooms.forEach(r=>{r.active=0;});
+    state.hostels.forEach(h=>{h.active=0;});
+
+    state.appliances.forEach(a=>{
+      const hostel=state.hostels.find(h=>h.id===a.hostelId);
+      const room=state.rooms.find(r=>r.id===a.roomId);
+      const behaviour=hostel?.behaviour || 1;
+      const probability=usageProbability(a,currentHour,behaviour);
+
+      a.isOn=Math.random()<probability;
+      a.lastHourKwh=a.isOn?a.watts*a.quantity/1000:0;
+      a.todayKwh+=a.lastHourKwh;
+      a.totalKwh+=a.lastHourKwh;
+
+      if(a.isOn){
+        if(room) room.active+=a.quantity;
+        if(hostel) hostel.active+=a.quantity;
+      }
+
+      if(room) room.todayKwh+=a.lastHourKwh;
+    });
+
+    const byHostel=[];
+
+    state.hostels.forEach(hostel=>{
+      const apps=state.appliances.filter(a=>a.hostelId===hostel.id);
+      const energy=apps.reduce((s,a)=>s+a.lastHourKwh,0);
+      const demand=apps.filter(a=>a.isOn)
+        .reduce((s,a)=>s+a.watts*a.quantity/1000,0);
+      const baseline=apps.reduce((s,a)=>s+baselinePerHour(a),0);
+
+      hostel.todayKwh+=energy;
+      hostel.totalKwh+=energy;
+      hostel.totalBaseline+=baseline;
+
+      byHostel.push({
+        hostelId:hostel.id,energy,demand,baseline,
+        active:hostel.active,
+        savingRate:baseline>0?(baseline-energy)/baseline*100:0
+      });
+    });
+
+    const totalEnergy=byHostel.reduce((s,h)=>s+h.energy,0);
+    const totalDemand=byHostel.reduce((s,h)=>s+h.demand,0);
+    const totalBaseline=byHostel.reduce((s,h)=>s+h.baseline,0);
+
+    const record={
+      step:state.totalSteps+1,
+      day:state.day,
+      hour:currentHour,
+      timestamp:`Day ${String(state.day).padStart(2,"0")} ${String(currentHour).padStart(2,"0")}:00`,
+      energyKwh:totalEnergy,
+      baselineKwh:totalBaseline,
+      demandKw:totalDemand,
+      activeAppliances:activeCount(),
+      hostelData:byHostel
+    };
+
+    state.records.push(record);
+    state.lastHour.push(record);
+    state.lastHour=state.lastHour.slice(-24);
+    state.totalSteps++;
+
+    if(totalDemand>5.5 && Math.random()<.3){
+      addAlert("warning","Elevated estimated demand",`Portfolio demand reached ${fmt(totalDemand)} kW.`);
+    }else if(Math.random()<.09){
+      addAlert("info","Usage profile updated",`${activeCount()} appliance units were active.`);
+    }
+
+    state.hour++;
+
+    if(state.hour>=24) finishDay();
+    if(state.totalSteps>=state.duration*24) completeSimulation();
+
+    saveState();
+    renderAll();
+  }
+
+  function finishDay(){
+    const dayNumber=state.day;
+
+    state.hostels.forEach(h=>{
+      const rate=h.baselineKwh>0
+        ? (h.baselineKwh-h.todayKwh)/h.baselineKwh*100
+        : 0;
+
+      h.dailySavings.push(rate);
+      h.points+=Math.max(0,Math.round(rate*10)+(rate>0?5:0));
+    });
+
+    const baseline=state.hostels.reduce((s,h)=>s+h.baselineKwh,0);
+    const used=state.hostels.reduce((s,h)=>s+h.todayKwh,0);
+
+    state.dailyRecords.push({
+      day:dayNumber,
+      energyKwh:used,
+      baselineKwh:baseline,
+      savedKwh:baseline-used,
+      savingRate:baseline>0?(baseline-used)/baseline*100:0,
+      hostels:state.hostels.map(h=>({
+        id:h.id,name:h.name,
+        energyKwh:h.todayKwh,
+        baselineKwh:h.baselineKwh,
+        savingRate:h.baselineKwh>0?(h.baselineKwh-h.todayKwh)/h.baselineKwh*100:0,
+        points:h.points
+      }))
+    });
+
+    addAlert("success",`Day ${dayNumber} summary recorded`,`Daily energy estimate: ${fmt(used)} kWh.`);
+    state.day++;
+    state.hour=0;
+    state.hostels.forEach(h=>{h.todayKwh=0;});
+    state.appliances.forEach(a=>{a.todayKwh=0;});
+    state.rooms.forEach(r=>{r.todayKwh=0;});
+  }
+
+  function completeSimulation(){
+    pauseSimulation();
+    state.day=state.duration;
+    state.hour=24;
+    addAlert("success","Simulation completed",`The ${state.duration}-day simulation has finished.`);
+    saveState();
+    renderAll();
+    showToast("Simulation completed. Export your research records.");
+  }
+
+  function startSimulation(){
+    if(state.totalSteps>=state.duration*24){
+      showToast("This run is complete. Reset before starting again.");
+      return;
+    }
+
+    if(timer) clearInterval(timer);
+    state.running=true;
+    state.startedAt=state.startedAt || new Date().toISOString();
+
+    const speed=Number($("simSpeed").value || 2000);
+    timer=setInterval(simulateHour,speed);
+    saveState();
+    renderStatus();
+    showToast("Simulation started.");
+  }
+
+  function pauseSimulation(){
+    if(timer) clearInterval(timer);
+    timer=null;
+    state.running=false;
+    saveState();
+    renderStatus();
+  }
+
+  function resetSimulation(){
+    if(!confirm("Reset the simulation and delete the current browser records?")) return;
+
+    if(timer) clearInterval(timer);
+    timer=null;
+
+    const duration=Number($("simDuration").value || 30);
+    state=createInitialState();
+    state.duration=duration;
+
+    saveState();
+    renderAll();
+    showToast("Simulation data has been reset.");
+  }
+
+  function renderStatus(){
+    const running=Boolean(state.running);
+
+    ["topStatusDot","sidebarStatusDot"].forEach(id=>{
+      $(id).classList.toggle("running",running);
+    });
+
+    $("topStatusText").textContent=running?"Simulation running":"Simulation paused";
+    $("sidebarStatus").textContent=running?"Simulation running":"Simulation paused";
+    $("monitoringStatus").textContent=running?"Simulation active · updating hourly":"Simulation inactive";
+
+    $("simulationBadge").textContent=running?"RUNNING":
+      state.totalSteps>=state.duration*24?"COMPLETED":"PAUSED";
+
+    $("simulationBadge").className="simulation-state-badge"+(running?" is-running":"");
+
+    $("simStartBtn").disabled=running || state.totalSteps>=state.duration*24;
+    $("simPauseBtn").disabled=!running;
+    $("startTopBtn").disabled=running || state.totalSteps>=state.duration*24;
+
+    $("sidebarDay").textContent=`Day ${String(Math.min(state.day,state.duration)).padStart(2,"0")} / ${state.duration}`;
+
+    const progress=progressPercent();
+    $("sidebarProgress").style.width=`${progress}%`;
+    $("simProgressBar").style.width=`${progress}%`;
+    $("simProgressText").textContent=`${fmt(progress,1)}%`;
+    $("summaryCompletion").textContent=`${fmt(progress,1)}%`;
+    $("summaryRecords").textContent=intFmt(state.records.length);
+    $("summaryDays").textContent=intFmt(state.dailyRecords.length);
+    $("summaryAppliances").textContent=intFmt(state.appliances.length);
+    $("currentDateLabel").textContent=simulatedLabel();
+    $("simClock").textContent=simulatedLabel();
+    $("simCalendar").textContent=`${state.duration}-day study · ${state.totalSteps} / ${state.duration*24} hourly steps`;
+    $("simulationDayText").textContent=`Day ${Math.min(state.day,state.duration)} of ${state.duration}`;
+  }
+
+  function metricMarkup(label,value,foot,unit=""){
+    return `<article class="metric-card">
+      <div class="metric-head">${escapeHTML(label)}</div>
+      <div class="metric-value"><strong>${value}</strong><span>${unit}</span></div>
+      <div class="metric-foot">${escapeHTML(foot)}</div>
+    </article>`;
+  }
+
+  function renderMetrics(){
+    const used=totalToday();
+    const saved=totalSaved();
+    const rate=portfolioRate();
+
+    $("metricToday").textContent=fmt(used);
+    $("metricDemand").textContent=fmt(currentDemandKw());
+    $("metricSaved").textContent=fmt(saved);
+    $("metricRate").textContent=fmt(rate,1);
+    $("activeApplianceText").textContent=`${activeCount()} appliance units active`;
+    $("portfolioTotal").textContent=fmt(used);
+    $("recordCount").textContent=`${state.records.length} records`;
+
+    $("monitoringMetricGrid").innerHTML=[
+      metricMarkup("Estimated energy today",fmt(used),"Across five hostels","kWh"),
+      metricMarkup("Current estimated demand",fmt(currentDemandKw()),"Active appliance load","kW"),
+      metricMarkup("Cumulative energy",fmt(state.hostels.reduce((s,h)=>s+h.totalKwh,0)),"Simulation period","kWh"),
+      metricMarkup("Estimated energy saved",fmt(saved),"Against baseline","kWh")
+    ].join("");
+
+    renderStatus();
+  }
+
+  function renderHostelBars(){
+    const max=Math.max(1,...state.hostels.map(h=>h.todayKwh));
+    $("hostelBars").innerHTML=state.hostels.map(h=>`
+      <div class="hostel-bar-row">
+        <span>${escapeHTML(h.name)}</span>
+        <div class="bar-track"><i style="width:${clamp(h.todayKwh/max*100,2,100)}%;background:${h.color}"></i></div>
+        <strong>${fmt(h.todayKwh)}</strong>
+      </div>`).join("");
+  }
+
+  function renderPerformanceTable(){
+    const sorted=[...state.hostels].sort((a,b)=>hostelSavingRate(b)-hostelSavingRate(a));
+
+    $("performanceTable").innerHTML=sorted.map(h=>`
+      <tr>
+        <td><strong>${escapeHTML(h.name)}</strong></td>
+        <td>${fmt(h.todayKwh)} kWh</td>
+        <td>${fmt(h.totalBaseline-h.totalKwh)} kWh</td>
+        <td><span class="rate-pill ${hostelSavingRate(h)>=0?"good":"bad"}">${fmt(hostelSavingRate(h),1)}%</span></td>
+        <td>${intFmt(h.points)}</td>
+      </tr>`).join("");
+  }
+
+  function renderAlerts(){
+    $("alertList").innerHTML=state.alerts.length
+      ? state.alerts.slice(0,6).map(a=>`
+        <div class="alert-item">
+          <span class="alert-symbol ${a.type}">${a.type==="warning"?"!":a.type==="success"?"✓":"i"}</span>
+          <div><strong>${escapeHTML(a.title)}</strong><p>${escapeHTML(a.description)}</p><small>${escapeHTML(a.label)}</small></div>
+        </div>`).join("")
+      : `<div class="empty-state">No observations yet. Start the simulation to generate activity.</div>`;
+  }
+
+  function renderHostelsPage(){
+    const rooms=state.rooms.length;
+    const occupants=state.hostels.reduce((s,h)=>s+h.occupants,0);
+    const appliances=state.appliances.length;
+
+    $("hostelMetricGrid").innerHTML=[
+      metricMarkup("Registered hostels",state.hostels.length,"Buildings in the study"),
+      metricMarkup("Total rooms",rooms,"Across five hostels"),
+      metricMarkup("Occupants",occupants,"Sample occupancy assumptions"),
+      metricMarkup("Appliance records",appliances,"Rated-load inventory")
+    ].join("");
+
+    $("hostelTable").innerHTML=state.hostels.map(h=>`
+      <tr>
+        <td><strong>${escapeHTML(h.name)}</strong></td>
+        <td>${h.rooms}</td><td>${h.occupants}</td>
+        <td>${state.appliances.filter(a=>a.hostelId===h.id).length}</td>
+        <td>${fmt(h.baselineKwh)} kWh</td>
+        <td>${fmt(h.todayKwh)} kWh</td>
+        <td>${fmt(hostelSavingRate(h),1)}%</td>
+        <td>${intFmt(h.points)}</td>
+      </tr>`).join("");
+  }
+
+  function populateFilters(){
+    ["roomHostelFilter","applianceHostelFilter"].forEach(id=>{
+      const select=$(id);
+      const current=select.value || "all";
+      select.innerHTML='<option value="all">All hostels</option>'+
+        state.hostels.map(h=>`<option value="${h.id}">${escapeHTML(h.name)}</option>`).join("");
+      select.value=current;
+    });
+
+    const typeSelect=$("applianceTypeFilter");
+    const current=typeSelect.value || "all";
+    const types=[...new Set(state.appliances.map(a=>a.category))].sort();
+    typeSelect.innerHTML='<option value="all">All types</option>'+
+      types.map(t=>`<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join("");
+    typeSelect.value=current;
+  }
+
+  function renderRooms(){
+    const filter=$("roomHostelFilter").value || "all";
+    const search=$("roomSearch").value.toLowerCase();
+
+    const rooms=state.rooms.filter(r=>
+      (filter==="all" || r.hostelId===filter) &&
+      r.id.toLowerCase().includes(search)
+    );
+
+    $("roomCount").textContent=`${rooms.length} rooms`;
+    $("roomTable").innerHTML=rooms.map(r=>{
+      const apps=state.appliances.filter(a=>a.roomId===r.id);
+      const hostel=state.hostels.find(h=>h.id===r.hostelId);
+
+      return `<tr>
+        <td><strong>${r.id}</strong></td>
+        <td>${escapeHTML(hostel?.name || r.hostelId)}</td>
+        <td>${r.occupants}</td>
+        <td>${apps.length}</td>
+        <td>${apps.filter(a=>a.isOn).reduce((s,a)=>s+a.quantity,0)}</td>
+        <td>${fmt(r.todayKwh)} kWh</td>
+        <td>${apps.some(a=>a.isOn)?"In use":"Standby"}</td>
+      </tr>`;
+    }).join("") || '<tr><td colspan="7">No rooms match your filter.</td></tr>';
+  }
+
+  function renderAppliances(){
+    const hostelFilter=$("applianceHostelFilter").value || "all";
+    const typeFilter=$("applianceTypeFilter").value || "all";
+    const search=$("applianceSearch").value.toLowerCase();
+
+    const list=state.appliances.filter(a=>
+      (hostelFilter==="all" || a.hostelId===hostelFilter) &&
+      (typeFilter==="all" || a.category===typeFilter) &&
+      `${a.name} ${a.roomId} ${a.category}`.toLowerCase().includes(search)
+    );
+
+    const activeUnits=state.appliances.filter(a=>a.isOn).reduce((s,a)=>s+a.quantity,0);
+    const ratedLoad=state.appliances.reduce((s,a)=>s+a.watts*a.quantity,0)/1000;
+
+    $("applianceCount").textContent=`${list.length} records`;
+    $("applianceMetricGrid").innerHTML=[
+      metricMarkup("Appliance records",state.appliances.length,"Registered appliance types"),
+      metricMarkup("Total rated load",fmt(ratedLoad),"Connected nameplate load","kW"),
+      metricMarkup("Currently active",activeUnits,"Simulated active units"),
+      metricMarkup("Categories",new Set(state.appliances.map(a=>a.category)).size,"Inventory classifications")
+    ].join("");
+
+    $("applianceTable").innerHTML=list.map(a=>{
+      const hostel=state.hostels.find(h=>h.id===a.hostelId);
+      return `<tr>
+        <td><strong>${escapeHTML(a.name)}</strong><small>${escapeHTML(a.category)}</small></td>
+        <td>${escapeHTML(hostel?.name || a.hostelId)} / ${a.roomId}</td>
+        <td>${a.quantity}</td><td>${a.watts} W</td>
+        <td>${fmt(a.expectedHours,1)} h</td>
+        <td><span class="state-badge ${a.isOn?"on":"off"}">${a.isOn?"Operating":"Off / standby"}</span></td>
+        <td>${fmt(a.todayKwh)} kWh</td>
+      </tr>`;
+    }).join("") || '<tr><td colspan="7">No appliances match your filter.</td></tr>';
+  }
+
+  function renderStateList(){
+    const active=state.appliances.filter(a=>a.isOn).slice(0,8);
+    $("stateList").innerHTML=active.length
+      ? active.map(a=>`
+        <div class="state-row">
+          <span class="state-indicator"></span>
+          <div><strong>${escapeHTML(a.name)}</strong><small>${a.roomId} · ${a.watts*a.quantity} W estimated load</small></div>
+          <span class="state-badge on">ON</span>
+        </div>`).join("")
+      : '<div class="empty-state">No appliance currently active in this simulated hour.</div>';
+  }
+
+  function renderReadingTable(){
+    const rows=state.records.slice(-12).reverse();
+
+    $("readingTable").innerHTML=rows.map(r=>`
+      <tr>
+        <td>${escapeHTML(r.timestamp)}</td>
+        <td>All hostels</td>
+        <td>${fmt(r.demandKw)} kW</td>
+        <td>${fmt(r.energyKwh)} kWh</td>
+        <td>${r.activeAppliances}</td>
+      </tr>`).join("") || '<tr><td colspan="5">Hourly records will appear after simulation starts.</td></tr>';
+  }
+
+  function renderAnalytics(){
+    const baseline=state.hostels.reduce((s,h)=>s+h.totalBaseline,0);
+    const used=state.hostels.reduce((s,h)=>s+h.totalKwh,0);
+    const peak=Math.max(0,...state.records.map(r=>r.demandKw));
+
+    $("analyticsMetricGrid").innerHTML=[
+      metricMarkup("Cumulative estimated use",fmt(used),"Simulation period","kWh"),
+      metricMarkup("Cumulative baseline",fmt(baseline),"Reference energy","kWh"),
+      metricMarkup("Peak estimated demand",fmt(peak),"Highest portfolio demand","kW"),
+      metricMarkup("Estimated cost",`₦${intFmt(used*state.tariff)}`,`At ₦${state.tariff}/kWh`)
+    ].join("");
+
+    const categories={};
+    state.appliances.forEach(a=>{
+      categories[a.category]=(categories[a.category]||0)+a.totalKwh;
+    });
+
+    const entries=Object.entries(categories).sort((a,b)=>b[1]-a[1]);
+    const max=Math.max(.001,...entries.map(x=>x[1]));
+
+    $("categoryList").innerHTML=entries.map(([name,value])=>`
+      <div class="category-row">
+        <div class="category-top"><span>${escapeHTML(name)}</span><strong>${fmt(value)} kWh</strong></div>
+        <div class="bar-track"><i style="width:${value/max*100}%"></i></div>
+      </div>`).join("");
+
+    $("analyticsTable").innerHTML=state.hostels.map(h=>`
+      <tr>
+        <td><strong>${escapeHTML(h.name)}</strong></td>
+        <td>${fmt(h.totalBaseline)} kWh</td>
+        <td>${fmt(h.totalKwh)} kWh</td>
+        <td>${fmt(h.totalBaseline-h.totalKwh)} kWh</td>
+        <td>${fmt(hostelSavingRate(h),1)}%</td>
+      </tr>`).join("");
+  }
+
+  function renderLeaderboard(){
+    const sorted=[...state.hostels].sort((a,b)=>hostelSavingRate(b)-hostelSavingRate(a));
+
+    $("leaderboard").innerHTML=sorted.map((h,i)=>`
+      <div class="leader-row">
+        <span class="leader-rank">${i+1}</span>
+        <span class="leader-color" style="background:${h.color}"></span>
+        <div class="leader-info"><strong>${escapeHTML(h.name)}</strong><small>${fmt(h.todayKwh)} kWh today</small></div>
+        <div class="leader-score"><strong>${fmt(hostelSavingRate(h),1)}%</strong><small>saving rate</small></div>
+        <div class="leader-points"><strong>${intFmt(h.points)}</strong><small>points</small></div>
+      </div>`).join("");
+  }
+
+  function renderRecommendations(){
+    const highest=[...state.appliances]
+      .sort((a,b)=>b.watts*b.quantity*b.expectedHours-a.watts*a.quantity*a.expectedHours)
+      .slice(0,4);
+
+    const recommendations=highest.map(a=>({
+      title:`Review ${a.name.toLowerCase()} operating schedule`,
+      detail:`${a.roomId} has ${a.quantity} unit(s) rated at ${a.watts} W each. Review whether ${a.expectedHours} hours per day reflects actual usage.`,
+      impact:`Potential baseline: ${fmt(a.watts*a.quantity*a.expectedHours/1000)} kWh/day`
+    }));
+
+    recommendations.push({
+      title:"Review simultaneous high-power appliance use",
+      detail:"Examine overlapping operation of air conditioners, kettles and electric irons. Where practical, avoid unnecessary simultaneous use.",
+      impact:"Demand-management opportunity"
+    });
+
+    recommendations.push({
+      title:"Verify the appliance inventory",
+      detail:"Confirm rated power, quantity and room allocation. Incorrect inputs affect estimated energy results.",
+      impact:"Improves estimation quality"
+    });
+
+    $("recommendationList").innerHTML=recommendations.map((r,i)=>`
+      <article class="recommendation-card">
+        <span class="recommendation-icon">ϟ</span>
+        <div><span class="recommendation-number">RECOMMENDATION 0${i+1}</span>
+          <h3>${escapeHTML(r.title)}</h3>
+          <p>${escapeHTML(r.detail)}</p>
+          <strong>${escapeHTML(r.impact)}</strong>
+        </div>
+      </article>`).join("");
+  }
+
+  function renderReports(){
+    $("recordSummary").innerHTML=`
+      <div><strong>${intFmt(state.records.length)}</strong><span>Hourly records</span></div>
+      <div><strong>${intFmt(state.dailyRecords.length)}</strong><span>Daily summaries</span></div>
+      <div><strong>${intFmt(state.appliances.length)}</strong><span>Appliance records</span></div>
+      <div><strong>${new Date(state.savedAt).toLocaleString()}</strong><span>Last saved</span></div>`;
+  }
+
+  function renderEvaluation(){
+    const baseline=state.hostels.reduce((s,h)=>s+h.totalBaseline,0);
+    const use=state.hostels.reduce((s,h)=>s+h.totalKwh,0);
+    const peak=Math.max(0,...state.records.map(r=>r.demandKw));
+
+    $("evaluationMetricGrid").innerHTML=[
+      metricMarkup("Simulation steps",state.totalSteps,"Hourly time steps"),
+      metricMarkup("Reference energy",fmt(baseline),"Calculated baseline","kWh"),
+      metricMarkup("Estimated energy",fmt(use),"Simulated consumption","kWh"),
+      metricMarkup("Peak demand",fmt(peak),"Maximum simulated demand","kW")
+    ].join("");
+
+    $("evaluationIndicators").innerHTML=`
+      <div class="indicator-row"><span>Estimated energy difference</span><strong>${fmt(baseline-use)} kWh</strong></div>
+      <div class="indicator-row"><span>Portfolio saving rate</span><strong>${fmt(portfolioRate(),1)}%</strong></div>
+      <div class="indicator-row"><span>Hourly data completeness</span><strong>${fmt(state.records.length/(state.duration*24)*100,1)}%</strong></div>
+      <div class="indicator-row"><span>Hostels included</span><strong>${state.hostels.length} / 5</strong></div>
+      <p class="footnote">These indicators describe the current simulation. They are not a substitute for error metrics against measured reference data.</p>`;
+  }
+
+  function drawChart(canvasId,data,baselineData){
+    const canvas=$(canvasId);
+    if(!canvas) return;
+
+    const rect=canvas.getBoundingClientRect();
+    const width=Math.max(300,rect.width||600);
+    const height=Math.max(190,rect.height||230);
+    const dpr=window.devicePixelRatio||1;
+
+    canvas.width=width*dpr;
+    canvas.height=height*dpr;
+
+    const ctx=canvas.getContext("2d");
+    ctx.scale(dpr,dpr);
+
+    const pad={left:42,right:12,top:14,bottom:28};
+    const chartW=width-pad.left-pad.right;
+    const chartH=height-pad.top-pad.bottom;
+    const maxValue=Math.max(.5,...data,...(baselineData||[]))*1.18;
+
+    ctx.clearRect(0,0,width,height);
+    ctx.font="11px system-ui";
+    ctx.strokeStyle="#e9edf2";
+    ctx.fillStyle="#8893a2";
+    ctx.lineWidth=1;
+
+    for(let i=0;i<=4;i++){
+      const y=pad.top+chartH*i/4;
+      ctx.beginPath();
+      ctx.moveTo(pad.left,y);
+      ctx.lineTo(width-pad.right,y);
+      ctx.stroke();
+
+      ctx.textAlign="right";
+      ctx.textBaseline="middle";
+      ctx.fillText((maxValue*(1-i/4)).toFixed(1),pad.left-8,y);
+    }
+
+    const x=i=>pad.left+(data.length<=1?chartW/2:chartW*i/(data.length-1));
+    const y=v=>pad.top+chartH-(v/maxValue)*chartH;
+
+    if(baselineData && baselineData.length){
+      ctx.beginPath();
+      baselineData.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));
+      ctx.strokeStyle="#a8b2c0";
+      ctx.lineWidth=2;
+      ctx.setLineDash([5,4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    if(data.length){
+      ctx.beginPath();
+      data.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));
+      ctx.lineTo(x(data.length-1),pad.top+chartH);
+      ctx.lineTo(x(0),pad.top+chartH);
+      ctx.closePath();
+
+      const gradient=ctx.createLinearGradient(0,pad.top,0,pad.top+chartH);
+      gradient.addColorStop(0,"rgba(22,163,106,.20)");
+      gradient.addColorStop(1,"rgba(22,163,106,.015)");
+      ctx.fillStyle=gradient;
+      ctx.fill();
+
+      ctx.beginPath();
+      data.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));
+      ctx.strokeStyle="#16a36a";
+      ctx.lineWidth=2.5;
+      ctx.lineJoin="round";
+      ctx.lineCap="round";
+      ctx.stroke();
+    }
+  }
+
+  function renderCharts(){
+    const data=state.lastHour.map(r=>r.energyKwh);
+    const baseline=state.lastHour.map(r=>r.baselineKwh);
+    drawChart("energyChart",data,baseline);
+    drawChart("analyticsChart",data,baseline);
+    drawChart("demandChart",state.lastHour.map(r=>r.demandKw),null);
+  }
+
+  function renderAll(){
+    populateFilters();
+    renderMetrics();
+    renderHostelBars();
+    renderPerformanceTable();
+    renderAlerts();
+    renderHostelsPage();
+    renderRooms();
+    renderAppliances();
+    renderStateList();
+    renderReadingTable();
+    renderAnalytics();
+    renderLeaderboard();
+    renderRecommendations();
+    renderReports();
+    renderEvaluation();
+    renderCharts();
+  }
+
+  function showToast(message){
+    const toast=$("toast");
+    toast.textContent=message;
+    toast.classList.add("visible");
+
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>toast.classList.remove("visible"),3200);
+  }
+
+  function navigate(page){
+    document.querySelectorAll(".page-section").forEach(section=>{
+      section.classList.toggle("active",section.id===`page-${page}`);
+    });
+
+    document.querySelectorAll(".nav-item").forEach(button=>{
+      button.classList.toggle("active",button.dataset.page===page);
+    });
+
+    const active=document.querySelector(`.nav-item[data-page="${page}"]`);
+    $("breadcrumbCurrent").textContent=active?active.textContent.trim():"Dashboard";
+    $("sidebar").classList.remove("mobile-open");
+
+    if(["dashboard","analytics","monitoring"].includes(page)){
+      requestAnimationFrame(renderCharts);
+    }
+  }
+
+  function downloadCSV(filename,rows){
+    if(!rows || !rows.length){
+      showToast("There are no records to export yet.");
+      return;
+    }
+
+    const headers=Object.keys(rows[0]);
+    const quote=value=>`"${String(value??"").replace(/"/g,'""')}"`;
+    const csv=[
+      headers.map(quote).join(","),
+      ...rows.map(row=>headers.map(h=>quote(row[h])).join(","))
+    ].join("\r\n");
+
+    const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;
+    a.download=filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast(`${filename} exported.`);
+  }
+
+  function exportType(type){
+    if(type==="hourly"){
+      downloadCSV("hourly-energy-records.csv",state.records.map(r=>({
+        step:r.step,day:r.day,hour:r.hour,
+        timestamp:r.timestamp,
+        energy_kWh:r.energyKwh,
+        baseline_kWh:r.baselineKwh,
+        demand_kW:r.demandKw,
+        active_appliance_units:r.activeAppliances
+      })));
+    }else if(type==="hostels"){
+      downloadCSV("hostel-performance.csv",state.hostels.map(h=>({
+        hostel:h.name,rooms:h.rooms,occupants:h.occupants,
+        baseline_kWh:h.totalBaseline,
+        estimated_use_kWh:h.totalKwh,
+        energy_difference_kWh:h.totalBaseline-h.totalKwh,
+        saving_rate_percent:hostelSavingRate(h),points:h.points
+      })));
+    }else if(type==="appliances"){
+      downloadCSV("appliance-inventory.csv",state.appliances.map(a=>({
+        appliance_id:a.id,appliance:a.name,category:a.category,
+        hostel:a.hostelId,room:a.roomId,
+        quantity:a.quantity,rated_power_W:a.watts,
+        expected_hours_per_day:a.expectedHours,
+        estimated_energy_kWh:a.totalKwh
+      })));
+    }else if(type==="daily"){
+      downloadCSV("daily-research-summary.csv",state.dailyRecords.map(d=>({
+        day:d.day,estimated_energy_kWh:d.energyKwh,
+        baseline_kWh:d.baselineKwh,
+        estimated_savings_kWh:d.savedKwh,
+        saving_rate_percent:d.savingRate
+      })));
+    }else if(type==="summary"){
+      downloadCSV("hostel-energy-summary.csv",state.hostels.map(h=>({
+        hostel:h.name,total_estimated_energy_kWh:h.totalKwh,
+        baseline_kWh:h.totalBaseline,
+        estimated_savings_kWh:h.totalBaseline-h.totalKwh,
+        saving_rate_percent:hostelSavingRate(h),points:h.points
+      })));
+    }else if(type==="full"){
+      const rows=state.records.flatMap(r=>r.hostelData.map(h=>({
+        step:r.step,day:r.day,hour:r.hour,timestamp:r.timestamp,
+        hostel:h.hostelId,estimated_energy_kWh:h.energy,
+        baseline_kWh:h.baseline,demand_kW:h.demand,
+        active_appliances:h.active,saving_rate_percent:h.savingRate
+      })));
+      downloadCSV("full-hostel-hourly-simulation.csv",rows);
+    }
+  }
+
+  function bindEvents(){
+    const accountKey="energiTrackLocalAccount";
+
+    $("showRegister").addEventListener("click",()=>{
+      $("loginFormArea").hidden=true;
+      $("registerFormArea").hidden=false;
+      $("registerName").focus();
+    });
+
+    $("showLogin").addEventListener("click",()=>{
+      $("registerFormArea").hidden=true;
+      $("loginFormArea").hidden=false;
+      $("loginEmail").focus();
+    });
+
+    $("registerForm").addEventListener("submit",event=>{
+      event.preventDefault();
+      $("registerError").textContent="";
+
+      const name=$("registerName").value.trim();
+      const email=$("registerEmail").value.trim().toLowerCase();
+      const password=$("registerPassword").value;
+      if(password!==$("confirmPassword").value){
+        $("registerError").textContent="Passwords do not match.";
+        return;
+      }
+      if(localStorage.getItem(accountKey)){
+        $("registerError").textContent="An account already exists on this browser.";
+        return;
+      }
+
+      localStorage.setItem(accountKey,JSON.stringify({name,email,password}));
+      $("registerFormArea").hidden=true;
+      $("loginFormArea").hidden=false;
+      $("loginEmail").value=email;
+      $("loginPassword").value="";
+      showToast("Account created. Sign in to continue.");
+    });
+
+    $("loginForm").addEventListener("submit",event=>{
+      event.preventDefault();
+      $("loginError").textContent="";
+
+      const email=$("loginEmail").value.trim().toLowerCase();
+      const password=$("loginPassword").value;
+      const savedAccount=localStorage.getItem(accountKey);
+      if(!savedAccount){
+        $("loginError").textContent="No account found. Please create an account first.";
+        return;
+      }
+
+      let account;
+      try{
+        account=JSON.parse(savedAccount);
+      }catch(error){
+        $("loginError").textContent="The saved account could not be read. Please create an account again.";
+        return;
+      }
+
+      if(email!==account.email || password!==account.password){
+        $("loginError").textContent="Incorrect email or password.";
+        return;
+      }
+
+      const name=account.name.trim();
+      document.querySelector(".profile-copy strong").textContent=name;
+      document.querySelector(".profile-row .avatar").textContent=name
+        .split(/\s+/).slice(0,2).map(word=>word[0].toUpperCase()).join("");
+      loginScreen.hidden=true;
+      loginScreen.style.display="none";
+      appShell.hidden=false;
+      appShell.style.display="flex";
+    });
+
+    document.querySelectorAll(".nav-item").forEach(button=>{
+      button.addEventListener("click",()=>navigate(button.dataset.page));
+    });
+
+    document.querySelectorAll("[data-goto]").forEach(button=>{
+      button.addEventListener("click",()=>navigate(button.dataset.goto));
+    });
+
+    $("mobileMenu").addEventListener("click",()=>{
+      $("sidebar").classList.toggle("mobile-open");
+    });
+
+    $("simStartBtn").addEventListener("click",startSimulation);
+    $("startTopBtn").addEventListener("click",startSimulation);
+    $("simPauseBtn").addEventListener("click",()=>{
+      pauseSimulation();
+      showToast("Simulation paused.");
+    });
+    $("simResetBtn").addEventListener("click",resetSimulation);
+
+    $("simSpeed").addEventListener("change",()=>{
+      if(state.running){
+        pauseSimulation();
+        startSimulation();
+      }
+    });
+
+    $("simDuration").addEventListener("change",event=>{
+      if(state.totalSteps){
+        showToast("Reset the simulation before changing its duration.");
+        event.target.value=String(state.duration);
+      }else{
+        state.duration=Number(event.target.value);
+        saveState();
+        renderAll();
+      }
+    });
+
+    $("roomHostelFilter").addEventListener("change",renderRooms);
+    $("roomSearch").addEventListener("input",renderRooms);
+
+    ["applianceHostelFilter","applianceTypeFilter","applianceSearch"].forEach(id=>{
+      $(id).addEventListener(id==="applianceSearch"?"input":"change",renderAppliances);
+    });
+
+    document.querySelectorAll("[data-export]").forEach(button=>{
+      button.addEventListener("click",()=>exportType(button.dataset.export));
+    });
+
+    $("exportTopBtn").addEventListener("click",()=>exportType("summary"));
+    $("saveSnapshotBtn").addEventListener("click",()=>{
+      saveState();
+      showToast("Current simulation snapshot saved.");
+    });
+    $("exportSimulationBtn").addEventListener("click",()=>exportType("full"));
+
+    $("tariffInput").addEventListener("change",event=>{
+      state.tariff=Math.max(0,Number(event.target.value)||0);
+      saveState();
+      renderAnalytics();
+      showToast("Tariff assumption updated.");
+    });
+
+    $("clearDataBtn").addEventListener("click",()=>{
+      if(!confirm("Delete all saved records and restore sample data?")) return;
+      if(timer) clearInterval(timer);
+      timer=null;
+      state=createInitialState();
+      saveState();
+      $("simDuration").value="30";
+      renderAll();
+      showToast("Local dataset restored.");
+    });
+
+    window.addEventListener("resize",()=>requestAnimationFrame(renderCharts));
+    window.addEventListener("beforeunload",()=>{
+      if(timer) clearInterval(timer);
+      saveState();
+    });
+  }
+
+  // =================================
+// INITIAL WEBSITE LOAD
+// =================================
+
+  // =================================
+  // INITIAL WEBSITE LOAD
+  // =================================
+
+  const loginScreen = $("loginScreen");
+const appShell = document.querySelector(".app-shell");
+
+// Always display the login page first.
+loginScreen.hidden = false;
+loginScreen.style.display = "flex";
+
+// Completely hide the dashboard.
+appShell.hidden = true;
+appShell.style.display = "none";
+  state.running = false;
+
+  if (!state.duration) {
+    state.duration = 30;
+  }
+
+  $("tariffInput").value = state.tariff || 150;
+  $("simDuration").value = String(state.duration);
+
+  bindEvents();
+  renderAll();
+})();
+
+</script>
+</body>
+</html>
